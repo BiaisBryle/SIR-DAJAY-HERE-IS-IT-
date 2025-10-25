@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Bryle Boarding House</title>
+    <link rel="stylesheet" href="/static/form.css">
+    <script>
+        function loginUser(event) {
+            event.preventDefault(); // Prevent form submission
+
+            // Get input values
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            // Built-in credentials
+            const admin = { username: "ADMIN", password: "1234" };
+            const customer = { username: "CUSTOMER", password: "12345" };
+
+            // Check login and redirect
+            if (username === admin.username && password === admin.password) {
+                alert("Login successful! Welcome Admin.");
+                window.location.href = "adminpage"; // Admin → Dashboard
+            } else if (username === customer.username && password === customer.password) {
+                alert("Login successful! Welcome Customer.");
+                window.location.href = "landingpage"; // Customer → Landing page
+            } else {
+                alert("Invalid username or password!");
+            }
+        }
+    </script>
+</head>
+<body>
+    <header>
+        <h1>Boarding House Rental</h1>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/login">Login</a>
+            <a href="/register">Register</a>
+        </nav>
+    </header>
+
+    <div class="form-container">
+        <h2>Login</h2>
+        <form onsubmit="loginUser(event)">
+            <label>Username</label>
+            <input type="text" id="username" placeholder="Enter username" required>
+
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Enter password" required>
+
+            <button type="submit">Login</button>
+            <p>Don't have an account? <a href="/register">Register here</a></p>
+        </form>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Bryle Room Rental. All rights reserved.</p>
+    </footer>
+</body>
+</html>

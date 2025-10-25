@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bryle Boarding House Rental</title>
+  <link rel="stylesheet" href="/static/landing.css">
+</head>
+<body>
+  <header>
+    <h1>Bryle Boarding House Rental</h1>
+    <nav>
+      <ul>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#" id="viewCartBtn">View Booked</a></li>
+        <li><a href="#" id="viewMyBookingsBtn">My Bookings</a></li>
+        <li><a href="#">Logout</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="rooms">
+      <!-- 8 Rooms -->
+      <div class="room" data-room="Single Room" data-price="2000">
+        <img src="../static/images/single.jpg" alt="Single Room">
+        <p><strong>Single Room</strong> – Perfect for solo tenants. Includes a bed, table, and private bathroom.</p>
+        <p class="price">₱2,000 / month</p>
+        <button class="book-btn">Book Now</button>
+      </div>
+      <div class="room" data-room="Double Room" data-price="3000">
+        <img src="../static/images/double.jpg" alt="Double Room">
+        <p><strong>Double Room</strong> – Ideal for two occupants with twin beds and spacious layout.</p>
+        <p class="price">₱3,000 / month</p>
+        <button class="book-btn">Book Now</button>
+      </div>
+      <div class="room" data-room="Twin Room" data-price="2800">
+        <img src="../static/images/twin.jpg" alt="Twin Room">
+        <p><strong>Twin Room</strong> – Two single beds with shared bathroom access.</p>
+        <p class="price">₱2,800 / month</p>
+        <button class="book-btn">Book Now</button>
+      </div>
+      <div class="room" data-room="Deluxe Room" data-price="4500">
+        <img src="../static/images/Deluxe.jpg" alt="Deluxe Room">
+        <p><strong>Deluxe Room</strong> – Elegant design with air conditioning, TV, and private balcony.</p>
+        <p class="price">₱4,500 / month</p>
+        <button class="book-btn">Book Now</button>
+      </div>
+      <div class="room" data-room="Suite Room" data-price="5000">
+        <img src="../static/images/Suite.jpg" alt="Suite Room">
+        <p><strong>Suite Room</strong> – Large suite with living area, kitchenette, and modern amenities.</p>
+        <p class="price">₱5,000 / month</p>
+        <button class="book-btn">Book Now</button>
+      </div>
+      <div class="room" data-room="Studio Room" data-price="3200">
+        <img src="../static/images/Studio.jpg" alt="Studio Room">
+        <p><strong>Studio Room</strong> – Compact yet functional space with bed, mini kitchen, and comfort room.</p>
+        <p class="price">₱3,200 / month</p>
+        <button class="book-btn">Book Now</button>
+      </div>
+      <div class="room" data-room="Dormitory Room" data-price="1200">
+        <img src="../static/images/Dormitory.jpg" alt="Dormitory Room">
+        <p><strong>Dormitory Room</strong> – Shared room setup for students and groups with bunk beds.</p>
+        <p class="price">₱1,200 / month</p>
+        <button class="book-btn">Book Now</button>
+      </div>
+      <div class="room" data-room="Family Room" data-price="4000">
+        <img src="../static/images/Family.jpg" alt="Family Room">
+        <p><strong>Family Room</strong> – Spacious area for up to 4 members with sofa and private bathroom.</p>
+        <p class="price">₱4,000 / month</p>
+        <button class="book-btn">Book Now</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Booking Modal -->
+  <div id="bookingModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Book Your Room</h2>
+      <p id="selectedRoom"></p>
+      <form id="bookingForm">
+        <input type="hidden" id="username" value="CUSTOMER">
+        <label>Number of Rooms:</label>
+        <input type="number" id="numRooms" min="1" value="1" required>
+        <label>Check-in Date:</label>
+        <input type="date" id="checkinDate" required>
+        <button type="submit" class="confirm-btn">Add to Cart</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cart Modal -->
+  <div id="cartModal" class="modal">
+    <div class="modal-content">
+      <span class="close-cart">&times;</span>
+      <h2>Your Cart</h2>
+      <div id="cartItems"></div>
+      <p id="totalAmount"><strong>Total:</strong> ₱0</p>
+      <button id="checkoutBtn" class="confirm-btn">Confirm Booking</button>
+    </div>
+  </div>
+
+  <!-- My Bookings Modal -->
+  <div id="myBookingsModal" class="modal">
+    <div class="modal-content">
+      <span class="close-cart">&times;</span>
+      <h2>My Bookings</h2>
+      <div id="myBookingsItems"></div>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2025 Bryle Boarding House Rental. All rights reserved.</p>
+  </footer>
+
+<script>
+const bookingModal = document.getElementById("bookingModal");
+const cartModal = document.getElementById("cartModal");
+const myBookingsModal = document.getElementById("myBookingsModal");
+const closeBooking = bookingModal.querySelector(".close");
+const closeCartBtns = document.querySelectorAll(".close-cart");
+const selectedRoomText = document.getElementById("selectedRoom");
+const bookingForm = document.getElementById("bookingForm");
+const cartItemsDiv = document.getElementById("cartItems");
+const totalAmount = document.getElementById("totalAmount");
+const viewCartBtn = document.getElementById("viewCartBtn");
+const viewMyBookingsBtn = document.getElementById("viewMyBookingsBtn");
+const usernameInput = document.getElementById("username");
+const bookButtons = document.querySelectorAll(".book-btn");
+const myBookingsItems = document.getElementById("myBookingsItems");
+
+let currentRoom = "";
+let currentPrice = 0;
+
+// Book button click
+bookButtons.forEach(btn => {
+  btn.addEventListener("click", e => {
+    const roomDiv = e.target.closest(".room");
+    currentRoom = roomDiv.dataset.room;
+    currentPrice = parseFloat(roomDiv.dataset.price);
+    selectedRoomText.textContent = "You selected: " + currentRoom;
+    bookingModal.style.display = "flex";
+  });
+});
+
+closeBooking.onclick = () => bookingModal.style.display = "none";
+closeCartBtns.forEach(btn => btn.onclick = () => {
+  cartModal.style.display = "none";
+  myBookingsModal.style.display = "none";
+});
+
+window.onclick = e => {
+  if(e.target === bookingModal) bookingModal.style.display = "none";
+  if(e.target === cartModal) cartModal.style.display = "none";
+  if(e.target === myBookingsModal) myBookingsModal.style.display = "none";
+};
+
+// Add to cart
+bookingForm.addEventListener("submit", e => {
+  e.preventDefault();
+  const quantity = parseInt(document.getElementById("numRooms").value);
+  const date = document.getElementById("checkinDate").value;
+
+  const booking = {
+    name: usernameInput.value,
+    room: currentRoom,
+    date: date,
+    quantity: quantity,
+    price: currentPrice,
+    confirmed: false,
+    approved: false
+  };
+
+  let allBookings = JSON.parse(localStorage.getItem("bookedCustomers")) || [];
+  allBookings.push(booking);
+  localStorage.setItem("bookedCustomers", JSON.stringify(allBookings));
+
+  bookingModal.style.display = "none";
+  alert("Booking added!");
+  displayCart();
+});
+
+// Display Cart
+viewCartBtn.addEventListener("click", () => {
+  displayCart();
+  cartModal.style.display = "flex";
+});
+
+function displayCart() {
+  cartItemsDiv.innerHTML = "";
+  let allBookings = JSON.parse(localStorage.getItem("bookedCustomers")) || [];
+  let total = 0;
+
+  const customerCart = allBookings.filter(b => b.name === usernameInput.value && !b.confirmed);
+
+  if(customerCart.length === 0) {
+    cartItemsDiv.innerHTML = "<p>Your cart is empty.</p>";
+  } else {
+    customerCart.forEach((item, index) => {
+      const subtotal = item.price * item.quantity;
+      total += subtotal;
+
+      const div = document.createElement("div");
+      div.classList.add("cart-item");
+      div.innerHTML = `
+        <p><strong>${item.room}</strong> (${item.quantity})<br>
+        Check-in: ${item.date}<br>
+        ₱${item.price} x ${item.quantity} = ₱${subtotal}</p>
+        <button class="remove-btn" data-index="${index}">Remove</button>
+      `;
+      cartItemsDiv.appendChild(div);
+    });
+  }
+
+  totalAmount.innerHTML = "<strong>Total:</strong> ₱" + total.toLocaleString();
+
+  document.querySelectorAll(".remove-btn").forEach(btn => {
+    btn.addEventListener("click", e => {
+      const index = e.target.getAttribute("data-index");
+      const customerIndexes = allBookings.map((b,i)=>b.name===usernameInput.value && !b.confirmed?i:-1).filter(i=>i!==-1);
+      allBookings.splice(customerIndexes[index],1);
+      localStorage.setItem("bookedCustomers", JSON.stringify(allBookings));
+      displayCart();
+    });
+  });
+}
+
+// Checkout / Confirm booking
+document.getElementById("checkoutBtn").addEventListener("click", () => {
+  let allBookings = JSON.parse(localStorage.getItem("bookedCustomers")) || [];
+  allBookings.forEach(b => { if(b.name === usernameInput.value && !b.confirmed) b.confirmed = true; });
+  localStorage.setItem("bookedCustomers", JSON.stringify(allBookings));
+  alert("Booking confirmed! Waiting for admin approval.");
+  displayCart();
+});
+
+// My Bookings
+viewMyBookingsBtn.addEventListener("click", () => {
+  displayMyBookings();
+  myBookingsModal.style.display = "flex";
+});
+
+function displayMyBookings() {
+  myBookingsItems.innerHTML = "";
+  let allBookings = JSON.parse(localStorage.getItem("bookedCustomers")) || [];
+  const customerBookings = allBookings.filter(b => b.name === usernameInput.value && b.confirmed);
+
+  if(customerBookings.length === 0) {
+    myBookingsItems.innerHTML = "<p>You have no confirmed bookings yet.</p>";
+  } else {
+    customerBookings.forEach((booking, index) => {
+      const div = document.createElement("div");
+      div.classList.add("cart-item");
+      div.innerHTML = `
+        <p><strong>${booking.room}</strong> (${booking.quantity})<br>
+        Check-in: ${booking.date}<br>
+        Status: ${booking.approved ? "✅ Approved" : "⏳ Pending Approval"}</p>
+        <button class="cancel-btn" data-index="${index}">Cancel Booking</button>
+      `;
+      myBookingsItems.appendChild(div);
+    });
+
+    document.querySelectorAll(".cancel-btn").forEach(btn => {
+      btn.addEventListener("click", e => {
+        const index = e.target.getAttribute("data-index");
+        const customerIndexes = allBookings.map((b,i)=>b.name===usernameInput.value && b.confirmed?i:-1).filter(i=>i!==-1);
+        allBookings.splice(customerIndexes[index],1);
+        localStorage.setItem("bookedCustomers", JSON.stringify(allBookings));
+        displayMyBookings();
+        alert("Booking canceled successfully.");
+      });
+    });
+  }
+}
+
+usernameInput.value = "CUSTOMER";
+
+</script>
+</body>
+</html>

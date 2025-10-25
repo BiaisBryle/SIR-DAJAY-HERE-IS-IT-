@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Bryle Boarding House</title>
+  <link rel="stylesheet" href="/static/adminpage.css">
+</head>
+<body>
+ <header>
+  <h1>Boarding House Rental Admin Dashboard</h1>
+  <nav>
+    <ul>
+      <li><a href="landingpage.html">🏠 Home</a></li>
+      <li><a href="adminpage.html">📊 Dashboard</a></li>
+      <li><a href="/login">🚪 Logout</a></li>
+    </ul>
+  </nav>
+</header>
+
+  <div class="dashboard-container">
+    <h2>Booked Customers</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Customer Name</th>
+          <th>Room Type</th>
+          <th>Check-in Date</th>
+          <th>Quantity</th>
+          <th>Price per Room</th>
+          <th>Subtotal</th>
+          <th>Approved Booking</th>
+        </tr>
+      </thead>
+      <tbody id="booked-list">
+        <tr><td colspan="7">No bookings yet.</td></tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="6" style="text-align:right;"><strong>Total Revenue:</strong></td>
+          <td id="totalRevenue">₱0</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 Bryle Room Rental. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const tbody = document.getElementById("booked-list");
+    const totalRevenueEl = document.getElementById("totalRevenue");
+
+    function displayBookedCustomers() {
+      let bookings = JSON.parse(localStorage.getItem("bookedCustomers")) || [];
+      tbody.innerHTML = "";
+
+      // Only confirmed bookings
+      bookings = bookings.filter(b => b.confirmed);
+
+      if (bookings.length === 0) {
+        tbody.innerHTML = "<tr><td colspan='7'>No bookings yet.</td></tr>";
+        totalRevenueEl.textContent = "₱0";
+        return;
+      }
+
+      let totalRevenue = 0;
+
+      bookings.forEach((booking, index) => {
+        const subtotal = booking.price * booking.quantity;
+        totalRevenue += subtotal;
+
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${booking.name}</td>
+          <td>${booking.room}</td>
+          <td>${booking.date}</td>
+          <td>${booking.quantity}</td>
+          <td>₱${booking.price.toLocaleString()}</td>
+          <td>₱${subtotal.toLocaleString()}</td>
+          <td>
+            <button class="confirm-btn" data-index="${index}">
+              ${booking.approved ? "Approved" : "Approve"}
+            </button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      totalRevenueEl.textContent = "₱" + totalRevenue.toLocaleString();
+
+      document.querySelectorAll(".confirm-btn").forEach(btn => {
+        btn.addEventListener("click", e => {
+          const index = e.target.getAttribute("data-index");
+          bookings[index].approved = true;
+          localStorage.setItem("bookedCustomers", JSON.stringify(bookings));
+          displayBookedCustomers();
+        });
+      });
+    }
+
+    // Refresh every second
+    setInterval(displayBookedCustomers, 1000);
+  </script>
+</body>
+</html>
